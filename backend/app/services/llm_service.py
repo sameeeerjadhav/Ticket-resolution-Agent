@@ -241,6 +241,11 @@ class LLMService:
         for block in cleaned_blocks:
             tokens = set(re.findall(r"[a-z0-9]+", block.lower()))
             score = len(query_tokens & tokens)
+            # Prefer actionable troubleshooting chunks over titles/overview.
+            if cls._extract_steps(block):
+                score += 3
+            if re.search(r"\b(disconnect|drop|hostel|failed|not received|missing)\b", block, re.I):
+                score += 2
             ranked.append((score, block))
         ranked.sort(key=lambda item: item[0], reverse=True)
 
@@ -251,8 +256,12 @@ class LLMService:
                 "I can create a ticket or escalate this to a human agent."
             )
 
-        steps = cls._extract_steps("\n\n".join(selected))
+        # Prefer steps from the best-matching chunk so answers stay on-topic.
+        steps = cls._extract_steps(selected[0]) or cls._extract_steps("\n\n".join(selected))
         tips = cls._extract_tips("\n\n".join(selected), limit=3)
+        # Avoid repeating the same lines as both steps and tips.
+        tip_set = {t.lower() for t in steps}
+        tips = [t for t in tips if t.lower() not in tip_set][:3]
         topic = cls._guess_topic(user_message)
 
         lines: list[str] = [
@@ -290,7 +299,8 @@ class LLMService:
             if not line:
                 continue
             lower = line.lower()
-            if lower.startswith("source:"):
+            # Retrieval wrappers look like: [1] Source: file.md, page 1
+            if re.match(r"^\[\d+\]\s*source:", lower) or lower.startswith("source:"):
                 continue
             if "synthetic demonstration" in lower:
                 continue

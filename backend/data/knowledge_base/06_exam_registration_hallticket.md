@@ -1,12 +1,12 @@
 # Exam Registration and Hall Ticket Guide
 
-> SYNTHETIC DEMONSTRATION DATA — Fictional Northbridge Campus IT guide.
+> SYNTHETIC DEMONSTRATION DATA — Fictional Sanjivani University IT guide.
 
 ## Registration Window
 Exam registration opens 3 weeks before end-term exams and closes 7 days before the first exam.
 
 ## Steps
-1. Sign in to https://exams.northbridge.edu.
+1. Sign in to https://exams.sanjivani.edu.
 2. Confirm enrolled courses.
 3. Submit registration.
 4. Download hall ticket after fee clearance.

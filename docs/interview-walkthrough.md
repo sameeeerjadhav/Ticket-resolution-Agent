@@ -6,7 +6,7 @@ Use this as your speaking script. Keep each section under 45 seconds.
 
 ## Opening (memorize)
 
-> I built an AI **campus IT helpdesk** for a fictional college (Northbridge Campus).  
+> I built an AI **campus IT helpdesk** for a fictional college (Sanjivani University).  
 > It uses **RAG** over our own IT documents, **tool calling** for ticket lookup/create/escalate through validated backend services, **human escalation** when unsure, and an **evaluation suite** to measure accuracy when configs change.
 
 ---

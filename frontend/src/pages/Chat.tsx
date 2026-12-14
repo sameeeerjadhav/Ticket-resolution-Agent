@@ -5,6 +5,8 @@ import {
   BookOpen,
   Bot,
   CheckCircle2,
+  ChevronDown,
+  ChevronRight,
   Loader2,
   Send,
   Sparkles,
@@ -16,28 +18,55 @@ import type { ChatMessage, Citation } from "../types";
 import { Badge } from "../components/ui";
 
 const suggestions = [
-  "How do I reset my campus SSO password?",
-  "NB-Student Wi-Fi keeps disconnecting in hostel",
+  "How do I reset my Sanjivani SSO password?",
+  "SU-Student Wi-Fi keeps disconnecting in hostel",
   "What is the status of ticket TKT-100001?",
   "My LMS courses are missing after registration",
 ];
 
-function CitationCard({ citation }: { citation: Citation }) {
+function CitationSources({ citations }: { citations: Citation[] }) {
+  const [open, setOpen] = useState(false);
+  const shown = citations.slice(0, 3);
+
   return (
-    <div className="rounded-xl border border-brand-100 bg-brand-50/80 p-3">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2 text-brand-700">
-          <BookOpen size={14} />
-          <p className="text-xs font-semibold">
-            {citation.document_name}
-            {citation.page_number ? ` · p.${citation.page_number}` : ""}
-          </p>
+    <div className="mt-3">
+      <button
+        type="button"
+        className="inline-flex items-center gap-1.5 rounded-lg border border-ink-100 bg-ink-50 px-2.5 py-1.5 text-xs font-semibold text-ink-700 transition hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+      >
+        {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+        <BookOpen size={13} />
+        {open ? "Hide sources" : `View sources (${shown.length})`}
+      </button>
+
+      {open && (
+        <div className="mt-2 grid gap-2 animate-fade-up">
+          {shown.map((citation, idx) => (
+            <div
+              key={`${citation.document_name}-${idx}`}
+              className="rounded-xl border border-brand-100 bg-brand-50/80 p-3"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-2 text-brand-700">
+                  <BookOpen size={14} />
+                  <p className="text-xs font-semibold">
+                    {citation.document_name}
+                    {citation.page_number ? ` · p.${citation.page_number}` : ""}
+                  </p>
+                </div>
+                <span className="text-[11px] font-medium text-ink-500">
+                  {(citation.score * 100).toFixed(0)}% match
+                </span>
+              </div>
+              <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-ink-700">
+                {citation.excerpt}
+              </p>
+            </div>
+          ))}
         </div>
-        <span className="text-[11px] font-medium text-ink-500">
-          {(citation.score * 100).toFixed(0)}%
-        </span>
-      </div>
-      <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-ink-700">{citation.excerpt}</p>
+      )}
     </div>
   );
 }
@@ -54,7 +83,7 @@ export default function Chat() {
       id: "welcome",
       role: "assistant",
       content:
-        "Hi — I’m Resolva, the Northbridge Campus IT helpdesk assistant. Ask about SSO, Wi-Fi, LMS, fees, exams, library access, or lab software. I can also look up tickets and escalate to a human agent.",
+        "Hi — I’m Resolva, the Sanjivani University campus IT helpdesk assistant. Ask about SSO, Wi-Fi, LMS, fees, exams, library access, or lab software. I can also look up tickets and escalate to a human agent.",
     },
   ]);
   const [pendingTool, setPendingTool] = useState<Record<string, unknown> | null>(null);
@@ -112,8 +141,8 @@ export default function Chat() {
     <div className="flex h-full min-h-[70vh] flex-col">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 px-6 py-5">
         <div>
-          <h1 className="page-title">Campus Helpdesk Chat</h1>
-          <p className="page-subtitle">SSO, Wi-Fi, LMS, fees, exams — with citations and escalation</p>
+          <h1 className="page-title">Sanjivani Helpdesk Chat</h1>
+          <p className="page-subtitle">SSO, Wi-Fi, LMS, fees, exams — clear answers with optional sources</p>
         </div>
         <div className="flex items-center gap-2">
           <Badge tone="blue">Session live</Badge>
@@ -169,12 +198,8 @@ export default function Chat() {
                   </div>
                 )}
 
-                {message.citations && message.citations.length > 0 && (
-                  <div className="mt-3 grid gap-2">
-                    {message.citations.slice(0, 3).map((citation, idx) => (
-                      <CitationCard key={`${citation.document_name}-${idx}`} citation={citation} />
-                    ))}
-                  </div>
+                {message.citations && message.citations.length > 0 && !isUser && (
+                  <CitationSources citations={message.citations} />
                 )}
 
                 {message.requires_confirmation && (
@@ -233,7 +258,7 @@ export default function Chat() {
             <textarea
               className="field min-h-[52px] resize-none"
               rows={2}
-              placeholder="Ask about SSO, Wi-Fi, LMS, fees, exams, or ticket status…"
+              placeholder="Ask about Sanjivani SSO, Wi-Fi, LMS, fees, exams, or ticket status…"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={loading}

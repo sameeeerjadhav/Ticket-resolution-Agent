@@ -1,9 +1,9 @@
 # Fee Portal and Payment FAQs
 
-> SYNTHETIC DEMONSTRATION DATA — Fictional Northbridge Campus IT guide.
+> SYNTHETIC DEMONSTRATION DATA — Fictional Sanjivani University IT guide.
 
 ## Portal
-https://fees.northbridge.edu — sign in with SSO.
+https://fees.sanjivani.edu — sign in with SSO.
 
 ## Viewing Dues
 1. Open **Fee Statement**.

@@ -140,7 +140,7 @@ def build() -> None:
     pdf.multi_cell(0, 8, "Campus IT Helpdesk Agent")
     pdf.ln(2)
     pdf.body("Interview Walkthrough - speak each section out loud. Keep answers short.")
-    pdf.body("Synthetic demo college: Northbridge Campus. No real student data.")
+    pdf.body("Synthetic demo college: Sanjivani University. No real student data.")
     pdf.ln(2)
 
     pdf.h2("Opening line (memorize this)")

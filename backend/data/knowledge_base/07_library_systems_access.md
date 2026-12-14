@@ -1,9 +1,9 @@
 # Library Systems Access
 
-> SYNTHETIC DEMONSTRATION DATA — Fictional Northbridge Campus IT guide.
+> SYNTHETIC DEMONSTRATION DATA — Fictional Sanjivani University IT guide.
 
 ## Services
-- Online catalog: https://library.northbridge.edu
+- Online catalog: https://library.sanjivani.edu
 - E-journals / databases via campus SSO
 - Printing and scanning in the main library
 
@@ -11,7 +11,7 @@
 Use SSO credentials. Library cards are linked automatically after first successful login.
 
 ## Off-campus Database Access
-1. Connect to **NB-RemoteLab** VPN, or
+1. Connect to **SU-RemoteLab** VPN, or
 2. Use the library proxy link from the catalog.
 
 Without VPN/proxy, many licensed databases return access denied.

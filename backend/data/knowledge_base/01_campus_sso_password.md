@@ -1,12 +1,12 @@
 # Campus SSO and Password Troubleshooting
 
-> SYNTHETIC DEMONSTRATION DATA — Fictional Northbridge Campus IT guide. Not affiliated with any real university.
+> SYNTHETIC DEMONSTRATION DATA — Fictional Sanjivani University IT guide. Not affiliated with any real university.
 
 ## Overview
-Students and staff sign in to campus systems with a single Northbridge SSO account (`username@northbridge.edu`).
+Students and staff sign in to campus systems with a single Sanjivani SSO account (`username@sanjivani.edu`).
 
 ## Password Reset Steps
-1. Open https://sso.northbridge.edu and select **Forgot password**.
+1. Open https://sso.sanjivani.edu and select **Forgot password**.
 2. Enter your campus email.
 3. Check inbox and spam for a reset message (valid for 30 minutes).
 4. Create a new password with at least 8 characters, one number, and one symbol.
@@ -14,7 +14,7 @@ Students and staff sign in to campus systems with a single Northbridge SSO accou
 
 ## Common Issues
 ### Reset email not received
-- Confirm you used `@northbridge.edu`, not a personal Gmail.
+- Confirm you used `@sanjivani.edu`, not a personal Gmail.
 - Wait up to 10 minutes and check spam.
 - First-year students: activation may take 24 hours after admission confirmation.
 - Request a new link after 10 minutes; older links are invalidated.

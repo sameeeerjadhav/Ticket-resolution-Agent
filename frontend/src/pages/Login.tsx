@@ -48,12 +48,12 @@ export default function Login() {
               <p className="font-display text-3xl font-semibold tracking-tight text-ink-900 md:text-4xl">
                 Resolva
               </p>
-              <p className="text-sm text-ink-500">Northbridge Campus IT Helpdesk</p>
+              <p className="text-sm text-ink-500">Sanjivani University IT Helpdesk</p>
             </div>
           </div>
 
           <h1 className="max-w-xl font-display text-3xl font-semibold leading-tight tracking-tight text-ink-900 md:text-5xl">
-            Campus IT support with grounded answers, citations, and human escalation.
+            Sanjivani University IT support — clear answers, optional sources, human escalation.
           </h1>
           <p className="mt-4 max-w-lg text-base leading-relaxed text-ink-500 md:text-lg">
             Help students with SSO, Wi-Fi, LMS, fees, exams, and lab access — using retrieval,

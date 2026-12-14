@@ -1,9 +1,9 @@
 # Learning Management System (LMS) Access Guide
 
-> SYNTHETIC DEMONSTRATION DATA — Fictional Northbridge Campus IT guide.
+> SYNTHETIC DEMONSTRATION DATA — Fictional Sanjivani University IT guide.
 
 ## Portal
-LMS URL: https://lms.northbridge.edu  
+LMS URL: https://lms.sanjivani.edu  
 Sign in with campus SSO.
 
 ## First Login Checklist
@@ -23,4 +23,4 @@ Sign in with campus SSO.
 - Error **L-410**: course is archived — contact course instructor.
 
 ## Mobile App
-Use the Northbridge LMS app with SSO. Disable battery optimization for push notifications during exam weeks.
+Use the Sanjivani LMS app with SSO. Disable battery optimization for push notifications during exam weeks.

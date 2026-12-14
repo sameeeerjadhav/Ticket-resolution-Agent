@@ -1,12 +1,12 @@
 {
   "version": "2.0",
-  "description": "Synthetic campus IT helpdesk evaluation dataset for Northbridge Campus",
+  "description": "Synthetic campus IT helpdesk evaluation dataset for Sanjivani University",
   "cases": [
     {
       "id": "kb-001",
       "category": "knowledge",
       "question": "How do I reset my campus SSO password?",
-      "expected_answer": "Use Forgot password on sso.northbridge.edu and check email within 30 minutes.",
+      "expected_answer": "Use Forgot password on sso.sanjivani.edu and check email within 30 minutes.",
       "expected_source": "01_campus_sso_password.md",
       "expected_keywords": ["forgot password", "sso", "reset"],
       "expected_tool": null,
@@ -16,9 +16,9 @@
       "id": "kb-002",
       "category": "knowledge",
       "question": "Why am I not receiving the SSO password reset email?",
-      "expected_answer": "Confirm @northbridge.edu address, check spam, wait up to 10 minutes.",
+      "expected_answer": "Confirm @sanjivani.edu address, check spam, wait up to 10 minutes.",
       "expected_source": "01_campus_sso_password.md",
-      "expected_keywords": ["spam", "northbridge.edu", "reset"],
+      "expected_keywords": ["spam", "sanjivani.edu", "reset"],
       "expected_tool": null,
       "expected_escalation": false
     },
@@ -35,10 +35,10 @@
     {
       "id": "kb-004",
       "category": "knowledge",
-      "question": "How do I connect to NB-Student Wi-Fi?",
-      "expected_answer": "Select NB-Student and sign in with campus credentials.",
+      "question": "How do I connect to SU-Student Wi-Fi?",
+      "expected_answer": "Select SU-Student and sign in with campus credentials.",
       "expected_source": "02_campus_wifi_troubleshooting.md",
-      "expected_keywords": ["NB-Student", "SSO", "password"],
+      "expected_keywords": ["SU-Student", "SSO", "password"],
       "expected_tool": null,
       "expected_escalation": false
     },
@@ -76,9 +76,9 @@
       "id": "kb-008",
       "category": "knowledge",
       "question": "What IMAP settings should I use for student email?",
-      "expected_answer": "imap.northbridge.edu port 993 and smtp on 465/587.",
+      "expected_answer": "imap.sanjivani.edu port 993 and smtp on 465/587.",
       "expected_source": "04_student_email_setup.md",
-      "expected_keywords": ["imap", "993", "northbridge.edu"],
+      "expected_keywords": ["imap", "993", "sanjivani.edu"],
       "expected_tool": null,
       "expected_escalation": false
     },
@@ -146,9 +146,9 @@
       "id": "kb-015",
       "category": "knowledge",
       "question": "What is the LMS portal URL?",
-      "expected_answer": "https://lms.northbridge.edu",
+      "expected_answer": "https://lms.sanjivani.edu",
       "expected_source": "03_lms_access_guide.md",
-      "expected_keywords": ["lms.northbridge.edu"],
+      "expected_keywords": ["lms.sanjivani.edu"],
       "expected_tool": null,
       "expected_escalation": false
     },
@@ -176,9 +176,9 @@
       "id": "kb-018",
       "category": "knowledge",
       "question": "Where do I download campus lab software?",
-      "expected_answer": "Only from https://software.northbridge.edu.",
+      "expected_answer": "Only from https://software.sanjivani.edu.",
       "expected_source": "08_lab_software_installation.md",
-      "expected_keywords": ["software.northbridge.edu"],
+      "expected_keywords": ["software.sanjivani.edu"],
       "expected_tool": null,
       "expected_escalation": false
     },
@@ -386,9 +386,9 @@
       "id": "kb-021",
       "category": "knowledge",
       "question": "What are the campus Wi-Fi network names?",
-      "expected_answer": "NB-Student, NB-Staff, and NB-Guest.",
+      "expected_answer": "SU-Student, NB-Staff, and NB-Guest.",
       "expected_source": "02_campus_wifi_troubleshooting.md",
-      "expected_keywords": ["NB-Student", "NB-Staff", "NB-Guest"],
+      "expected_keywords": ["SU-Student", "NB-Staff", "NB-Guest"],
       "expected_tool": null,
       "expected_escalation": false
     },
@@ -396,9 +396,9 @@
       "id": "kb-022",
       "category": "knowledge",
       "question": "Where is the fee portal?",
-      "expected_answer": "https://fees.northbridge.edu",
+      "expected_answer": "https://fees.sanjivani.edu",
       "expected_source": "05_fee_portal_faqs.md",
-      "expected_keywords": ["fees.northbridge.edu"],
+      "expected_keywords": ["fees.sanjivani.edu"],
       "expected_tool": null,
       "expected_escalation": false
     },
@@ -416,9 +416,9 @@
       "id": "kb-024",
       "category": "knowledge",
       "question": "What license server is used for campus lab software?",
-      "expected_answer": "license.northbridge.edu",
+      "expected_answer": "license.sanjivani.edu",
       "expected_source": "08_lab_software_installation.md",
-      "expected_keywords": ["license.northbridge.edu"],
+      "expected_keywords": ["license.sanjivani.edu"],
       "expected_tool": null,
       "expected_escalation": false
     }

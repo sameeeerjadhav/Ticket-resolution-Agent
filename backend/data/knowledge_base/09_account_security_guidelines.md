@@ -1,6 +1,6 @@
 # Campus Account Security Guidelines
 
-> SYNTHETIC DEMONSTRATION DATA — Fictional Northbridge Campus IT guide.
+> SYNTHETIC DEMONSTRATION DATA — Fictional Sanjivani University IT guide.
 
 ## Password Hygiene
 - Use a unique campus password.

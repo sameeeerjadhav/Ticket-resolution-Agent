@@ -29,7 +29,7 @@ export default function Layout() {
         </div>
         <div>
           <p className="font-display text-sm font-semibold text-ink-900">Resolva</p>
-          <p className="text-xs text-ink-500">Campus IT Helpdesk</p>
+          <p className="text-xs text-ink-500">Sanjivani University IT</p>
         </div>
       </div>
 

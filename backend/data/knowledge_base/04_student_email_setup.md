@@ -1,13 +1,13 @@
 # Student Email Configuration
 
-> SYNTHETIC DEMONSTRATION DATA — Fictional Northbridge Campus IT guide.
+> SYNTHETIC DEMONSTRATION DATA — Fictional Sanjivani University IT guide.
 
 ## Address Format
-`firstname.lastname@northbridge.edu` (or assigned alias in the student portal).
+`firstname.lastname@sanjivani.edu` (or assigned alias in the student portal).
 
 ## Recommended IMAP Settings
-- Incoming: `imap.northbridge.edu`, port 993 (SSL/TLS)
-- Outgoing: `smtp.northbridge.edu`, port 465 (SSL) or 587 (STARTTLS)
+- Incoming: `imap.sanjivani.edu`, port 993 (SSL/TLS)
+- Outgoing: `smtp.sanjivani.edu`, port 465 (SSL) or 587 (STARTTLS)
 - Authentication: SSO password or app password
 
 ## App Passwords

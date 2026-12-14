@@ -1,6 +1,6 @@
 # Resolva — Campus IT Helpdesk Agent
 
-AI-powered **campus IT helpdesk** for Northbridge Campus (synthetic demo college). Built for Applied AI / AI Foundry recruitment demonstrations.
+AI-powered **campus IT helpdesk** for Sanjivani University (synthetic demo college). Built for Applied AI / AI Foundry recruitment demonstrations.
 
 This is **not** a simple chatbot. It combines Retrieval-Augmented Generation (RAG), Gemini tool-calling orchestration, ticket lifecycle management, human escalation, evaluation metrics, and an admin dashboard.
 

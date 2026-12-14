@@ -1,6 +1,6 @@
 # Campus IT Support Procedures
 
-> SYNTHETIC DEMONSTRATION DATA — Fictional Northbridge Campus IT guide.
+> SYNTHETIC DEMONSTRATION DATA — Fictional Sanjivani University IT guide.
 
 ## Intake Checklist
 1. Capture student/staff name, campus email, and student ID if available.

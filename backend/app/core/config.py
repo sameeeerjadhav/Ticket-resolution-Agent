@@ -19,7 +19,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    app_name: str = "Resolva Campus IT Helpdesk"
+    app_name: str = "Resolva — Sanjivani University IT Helpdesk"
     app_env: str = "development"
     debug: bool = True
     secret_key: str = "dev-secret-change-in-production"

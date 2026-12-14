@@ -125,6 +125,12 @@ def seed_users(db: Session) -> dict[str, User]:
             db.add(user)
             db.flush()
             logger.info("Created user %s", item["email"])
+        else:
+            # Keep demo personas in sync when seed data is updated.
+            if user.name != item["name"] or user.role != item["role"]:
+                user.name = item["name"]
+                user.role = item["role"]
+                logger.info("Updated demo user %s", item["email"])
         users_by_email[item["email"]] = user
     db.commit()
     return users_by_email

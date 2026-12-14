@@ -151,7 +151,7 @@ export default function Tickets() {
                     <span className="font-semibold text-ink-900">Category:</span> {selected.category}
                   </p>
                   <p>
-                    <span className="font-semibold text-ink-900">Customer:</span>{" "}
+                    <span className="font-semibold text-ink-900">Requester:</span>{" "}
                     {selected.customer_name || selected.customer_email}
                   </p>
                   <p>

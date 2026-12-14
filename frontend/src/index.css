@@ -213,3 +213,71 @@ body {
 .chat-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
+
+.chat-md {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: inherit;
+}
+
+.chat-md > :first-child {
+  margin-top: 0;
+}
+
+.chat-md > :last-child {
+  margin-bottom: 0;
+}
+
+.chat-md p,
+.chat-md ul,
+.chat-md ol {
+  margin: 0.5rem 0;
+}
+
+.chat-md h1,
+.chat-md h2,
+.chat-md h3 {
+  font-family: "Sora", "Segoe UI", sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0.75rem 0 0.35rem;
+  line-height: 1.3;
+}
+
+.chat-md h1 {
+  font-size: 1.05rem;
+}
+
+.chat-md h2 {
+  font-size: 1rem;
+}
+
+.chat-md h3 {
+  font-size: 0.95rem;
+}
+
+.chat-md ul,
+.chat-md ol {
+  padding-left: 1.2rem;
+}
+
+.chat-md li + li {
+  margin-top: 0.2rem;
+}
+
+.chat-md strong {
+  font-weight: 600;
+}
+
+.chat-md code {
+  border-radius: 0.35rem;
+  background: var(--ink-50);
+  padding: 0.1rem 0.35rem;
+  font-size: 0.8em;
+}
+
+.chat-md a {
+  color: var(--brand-700);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

@@ -38,15 +38,15 @@ export default function Layout() {
       </p>
       <nav className="flex flex-1 flex-col gap-1">
         <NavLink to="/chat" className={linkClass} onClick={() => setMobileOpen(false)}>
-          <MessageSquare size={16} /> Customer Chat
+          <MessageSquare size={16} /> Helpdesk Chat
+        </NavLink>
+        <NavLink to="/tickets" className={linkClass} onClick={() => setMobileOpen(false)}>
+          <ClipboardList size={16} /> {isStaff ? "Tickets" : "My Tickets"}
         </NavLink>
         {isStaff && (
           <>
             <NavLink to="/dashboard" className={linkClass} onClick={() => setMobileOpen(false)}>
               <LayoutDashboard size={16} /> Dashboard
-            </NavLink>
-            <NavLink to="/tickets" className={linkClass} onClick={() => setMobileOpen(false)}>
-              <ClipboardList size={16} /> Tickets
             </NavLink>
             <NavLink to="/knowledge" className={linkClass} onClick={() => setMobileOpen(false)}>
               <BookOpen size={16} /> Knowledge Base

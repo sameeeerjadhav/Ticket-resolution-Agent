@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
+import ReactMarkdown from "react-markdown";
 import {
   AlertTriangle,
   BookOpen,
@@ -140,7 +141,13 @@ export default function Chat() {
                     : "rounded-bl-md border border-ink-100 bg-white text-ink-900"
                 }`}
               >
-                <p className="whitespace-pre-wrap">{message.content}</p>
+                {isUser ? (
+                  <p className="whitespace-pre-wrap">{message.content}</p>
+                ) : (
+                  <div className="chat-md">
+                    <ReactMarkdown>{message.content}</ReactMarkdown>
+                  </div>
+                )}
 
                 {typeof message.confidence === "number" && !isUser && (
                   <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -221,12 +228,12 @@ export default function Chat() {
           ))}
         </div>
 
-        <form onSubmit={onSubmit} className="flex items-end gap-2">
-          <div className="flex-1">
+        <form onSubmit={onSubmit} className="flex items-stretch gap-2">
+          <div className="min-w-0 flex-1">
             <textarea
               className="field min-h-[52px] resize-none"
               rows={2}
-              placeholder="Ask about passwords, billing, tickets, or request escalation…"
+              placeholder="Ask about SSO, Wi-Fi, LMS, fees, exams, or ticket status…"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={loading}
@@ -241,7 +248,7 @@ export default function Chat() {
           <button
             type="submit"
             disabled={loading || !input.trim()}
-            className="btn-primary h-[52px] px-5"
+            className="btn-primary self-stretch px-5"
           >
             <Send size={16} />
             Send

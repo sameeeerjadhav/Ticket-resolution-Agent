@@ -30,7 +30,12 @@ async function request<T>(
   });
   if (!response.ok) {
     const detail = await response.json().catch(() => ({ detail: response.statusText }));
-    throw new Error(detail.detail || "Request failed");
+    const message = detail.detail;
+    if (typeof message === "string") throw new Error(message);
+    if (Array.isArray(message)) {
+      throw new Error(message.map((item) => item.msg || JSON.stringify(item)).join("; "));
+    }
+    throw new Error("Request failed");
   }
   if (response.status === 204) return undefined as T;
   return response.json();
@@ -90,7 +95,12 @@ export const api = {
     });
     if (!response.ok) {
       const detail = await response.json().catch(() => ({ detail: response.statusText }));
-      throw new Error(detail.detail || "Upload failed");
+      const message = detail.detail;
+      if (typeof message === "string") throw new Error(message);
+      if (Array.isArray(message)) {
+        throw new Error(message.map((item: { msg?: string }) => item.msg || JSON.stringify(item)).join("; "));
+      }
+      throw new Error("Upload failed");
     }
     return response.json() as Promise<KnowledgeDocument>;
   },

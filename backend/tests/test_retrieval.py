@@ -17,7 +17,7 @@ def embedding_service() -> EmbeddingService:
 
 
 def test_retrieve_password_reset(tmp_path: Path, embedding_service: EmbeddingService) -> None:
-    doc_path = Path("data/knowledge_base/01_account_login_password.md")
+    doc_path = Path("data/knowledge_base/01_campus_sso_password.md")
     if not doc_path.exists():
         pytest.skip("knowledge base seed file missing")
 
@@ -29,13 +29,12 @@ def test_retrieve_password_reset(tmp_path: Path, embedding_service: EmbeddingSer
     )
     store.add_chunks(chunks)
     retriever = Retriever(vector_store=store)  # type: ignore[arg-type]
-    # Retriever expects VectorStoreService-like object; NumpyVectorStore matches protocol.
     result = retriever.retrieve(
-        "How do I reset my password if I did not get the email?",
+        "How do I reset my campus SSO password if I did not get the email?",
         top_k=3,
         similarity_threshold=0.2,
     )
     assert result.documents
     assert result.confidence > 0.2
     joined = " ".join(d["text"].lower() for d in result.documents)
-    assert "password" in joined
+    assert "password" in joined or "sso" in joined

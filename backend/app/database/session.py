@@ -12,7 +12,7 @@ connect_args = {"check_same_thread": False} if settings.database_url.startswith(
 engine = create_engine(
     settings.database_url,
     connect_args=connect_args,
-    echo=settings.debug and settings.app_env == "development",
+    echo=False,
 )
 
 

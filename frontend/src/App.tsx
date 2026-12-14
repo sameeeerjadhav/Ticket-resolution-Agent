@@ -10,7 +10,13 @@ import Tickets from "./pages/Tickets";
 
 function Protected({ children, roles }: { children: JSX.Element; roles?: string[] }) {
   const { user, loading } = useAuth();
-  if (loading) return <div className="p-8 text-sm text-slate-500">Loading...</div>;
+  if (loading) {
+    return (
+      <div className="app-shell flex min-h-screen items-center justify-center">
+        <div className="panel rounded-2xl px-6 py-4 text-sm text-ink-500">Loading workspace…</div>
+      </div>
+    );
+  }
   if (!user) return <Navigate to="/login" replace />;
   if (roles && !roles.includes(user.role)) return <Navigate to="/chat" replace />;
   return children;

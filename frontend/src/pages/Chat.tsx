@@ -1,37 +1,66 @@
-import { FormEvent, useState } from "react";
-import { AlertTriangle, Loader2, Send, Sparkles } from "lucide-react";
+import { FormEvent, useEffect, useRef, useState } from "react";
+import {
+  AlertTriangle,
+  BookOpen,
+  Bot,
+  CheckCircle2,
+  Loader2,
+  Send,
+  Sparkles,
+  UserRound,
+} from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { api } from "../services/api";
 import type { ChatMessage, Citation } from "../types";
+import { Badge } from "../components/ui";
+
+const suggestions = [
+  "How do I reset my campus SSO password?",
+  "NB-Student Wi-Fi keeps disconnecting in hostel",
+  "What is the status of ticket TKT-100001?",
+  "My LMS courses are missing after registration",
+];
 
 function CitationCard({ citation }: { citation: Citation }) {
   return (
-    <div className="rounded-lg border border-brand-100 bg-brand-50 p-3 text-xs text-slate-700">
-      <p className="font-semibold text-brand-700">
-        {citation.document_name}
-        {citation.page_number ? ` · p.${citation.page_number}` : ""}
-      </p>
-      <p className="mt-1 line-clamp-3">{citation.excerpt}</p>
-      <p className="mt-1 text-slate-500">Score {citation.score.toFixed(2)}</p>
+    <div className="rounded-xl border border-brand-100 bg-brand-50/80 p-3">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-2 text-brand-700">
+          <BookOpen size={14} />
+          <p className="text-xs font-semibold">
+            {citation.document_name}
+            {citation.page_number ? ` · p.${citation.page_number}` : ""}
+          </p>
+        </div>
+        <span className="text-[11px] font-medium text-ink-500">
+          {(citation.score * 100).toFixed(0)}%
+        </span>
+      </div>
+      <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-ink-700">{citation.excerpt}</p>
     </div>
   );
 }
 
 export default function Chat() {
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const [sessionId, setSessionId] = useState<string | undefined>();
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const bottomRef = useRef<HTMLDivElement | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: "welcome",
       role: "assistant",
       content:
-        "Hello! I can answer questions from the synthetic knowledge base, look up tickets, create tickets, and escalate to a human agent.",
+        "Hi — I’m Resolva, the Northbridge Campus IT helpdesk assistant. Ask about SSO, Wi-Fi, LMS, fees, exams, library access, or lab software. I can also look up tickets and escalate to a human agent.",
     },
   ]);
   const [pendingTool, setPendingTool] = useState<Record<string, unknown> | null>(null);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, loading]);
 
   async function send(message: string, confirm = false) {
     if (!token || !message.trim()) return;
@@ -79,87 +108,146 @@ export default function Chat() {
   }
 
   return (
-    <div className="flex h-[calc(100vh-3rem)] flex-col md:h-full">
-      <header className="border-b border-slate-200 px-6 py-4">
-        <h2 className="text-lg font-semibold text-slate-900">Customer Support Chat</h2>
-        <p className="text-sm text-slate-500">RAG answers with citations, tickets, and escalation</p>
+    <div className="flex h-full min-h-[70vh] flex-col">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 px-6 py-5">
+        <div>
+          <h1 className="page-title">Campus Helpdesk Chat</h1>
+          <p className="page-subtitle">SSO, Wi-Fi, LMS, fees, exams — with citations and escalation</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Badge tone="blue">Session live</Badge>
+          <Badge tone="neutral">{user?.name}</Badge>
+        </div>
       </header>
 
-      <div className="flex-1 space-y-4 overflow-y-auto px-6 py-4">
-        {messages.map((message) => (
-          <div
-            key={message.id}
-            className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}
-          >
+      <div className="chat-scroll flex-1 space-y-5 overflow-y-auto px-4 py-5 md:px-6">
+        {messages.map((message) => {
+          const isUser = message.role === "user";
+          return (
             <div
-              className={`max-w-2xl rounded-2xl px-4 py-3 text-sm ${
-                message.role === "user"
-                  ? "bg-brand-600 text-white"
-                  : "border border-slate-200 bg-slate-50 text-slate-800"
-              }`}
+              key={message.id}
+              className={`msg-enter flex gap-3 ${isUser ? "justify-end" : "justify-start"}`}
             >
-              <p className="whitespace-pre-wrap">{message.content}</p>
-              {typeof message.confidence === "number" && message.role === "assistant" && (
-                <p className="mt-2 text-xs text-slate-500">
-                  Confidence {message.confidence.toFixed(2)}
-                  {message.needs_escalation ? " · Escalation suggested" : ""}
-                </p>
-              )}
-              {message.needs_escalation && (
-                <div className="mt-2 flex items-center gap-2 rounded-md bg-amber-50 px-2 py-1 text-xs text-amber-700">
-                  <AlertTriangle size={14} /> Human escalation may be needed
+              {!isUser && (
+                <div className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white shadow-lift">
+                  <Bot size={16} />
                 </div>
               )}
-              {message.citations && message.citations.length > 0 && (
-                <div className="mt-3 grid gap-2">
-                  {message.citations.map((citation, idx) => (
-                    <CitationCard key={`${citation.document_name}-${idx}`} citation={citation} />
-                  ))}
+              <div
+                className={`max-w-2xl rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                  isUser
+                    ? "rounded-br-md bg-brand-600 text-white shadow-lift"
+                    : "rounded-bl-md border border-ink-100 bg-white text-ink-900"
+                }`}
+              >
+                <p className="whitespace-pre-wrap">{message.content}</p>
+
+                {typeof message.confidence === "number" && !isUser && (
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <Badge tone="blue">Confidence {(message.confidence * 100).toFixed(0)}%</Badge>
+                    {message.needs_escalation ? (
+                      <Badge tone="amber">Escalation suggested</Badge>
+                    ) : (
+                      <Badge tone="mint">
+                        <CheckCircle2 size={12} /> Grounded
+                      </Badge>
+                    )}
+                  </div>
+                )}
+
+                {message.needs_escalation && !isUser && (
+                  <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-100 bg-soft-amber px-3 py-2 text-xs text-amber-800">
+                    <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+                    A human agent may be needed if this doesn’t fully resolve the issue.
+                  </div>
+                )}
+
+                {message.citations && message.citations.length > 0 && (
+                  <div className="mt-3 grid gap-2">
+                    {message.citations.slice(0, 3).map((citation, idx) => (
+                      <CitationCard key={`${citation.document_name}-${idx}`} citation={citation} />
+                    ))}
+                  </div>
+                )}
+
+                {message.requires_confirmation && (
+                  <button
+                    className="btn-primary mt-3"
+                    onClick={() => void send("Confirmed", true)}
+                  >
+                    Confirm action
+                  </button>
+                )}
+              </div>
+              {isUser && (
+                <div className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink-100 text-ink-700">
+                  <UserRound size={16} />
                 </div>
-              )}
-              {message.requires_confirmation && (
-                <button
-                  className="mt-3 rounded-md bg-brand-600 px-3 py-1.5 text-xs font-medium text-white"
-                  onClick={() => void send("Confirmed", true)}
-                >
-                  Confirm action
-                </button>
               )}
             </div>
-          </div>
-        ))}
+          );
+        })}
+
         {loading && (
-          <div className="flex items-center gap-2 text-sm text-slate-500">
-            <Loader2 className="animate-spin" size={16} /> Thinking...
+          <div className="flex items-center gap-3 text-sm text-ink-500">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+              <Loader2 className="animate-spin" size={16} />
+            </div>
+            <span className="animate-soft-pulse">Resolva is thinking…</span>
           </div>
         )}
+        <div ref={bottomRef} />
       </div>
 
-      <form onSubmit={onSubmit} className="border-t border-slate-200 p-4">
-        {error && <p className="mb-2 text-sm text-red-600">{error}</p>}
-        <div className="flex gap-2">
-          <input
-            className="flex-1 rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-brand-500"
-            placeholder="Ask about passwords, billing, tickets..."
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            disabled={loading}
-          />
+      <div className="border-t border-ink-100 bg-gradient-to-t from-white to-white/80 px-4 py-4 md:px-6">
+        {error && (
+          <p className="mb-3 rounded-xl border border-rose-100 bg-soft-rose px-3 py-2 text-sm text-rose-700">
+            {error}
+          </p>
+        )}
+
+        <div className="mb-3 flex flex-wrap gap-2">
+          {suggestions.map((item) => (
+            <button
+              key={item}
+              type="button"
+              className="chip transition hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700"
+              onClick={() => void send(item)}
+              disabled={loading}
+            >
+              <Sparkles size={12} />
+              {item}
+            </button>
+          ))}
+        </div>
+
+        <form onSubmit={onSubmit} className="flex items-end gap-2">
+          <div className="flex-1">
+            <textarea
+              className="field min-h-[52px] resize-none"
+              rows={2}
+              placeholder="Ask about passwords, billing, tickets, or request escalation…"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              disabled={loading}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  void send(input);
+                }
+              }}
+            />
+          </div>
           <button
             type="submit"
             disabled={loading || !input.trim()}
-            className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-3 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
+            className="btn-primary h-[52px] px-5"
           >
-            <Send size={16} /> Send
+            <Send size={16} />
+            Send
           </button>
-        </div>
-        <div className="mt-2 flex flex-wrap gap-2 text-xs text-slate-500">
-          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-1">
-            <Sparkles size={12} /> Try: How do I reset my password?
-          </span>
-          <span className="rounded-full bg-slate-100 px-2 py-1">Try: Status of ticket TKT-100001</span>
-        </div>
-      </form>
+        </form>
+      </div>
     </div>
   );
 }

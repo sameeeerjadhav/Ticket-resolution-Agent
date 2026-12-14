@@ -31,6 +31,24 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     gemini_model: str = "gemini-2.0-flash"
 
+    @field_validator("gemini_api_key", mode="before")
+    @classmethod
+    def normalize_gemini_key(cls, value: object) -> str:
+        if value is None:
+            return ""
+        text = str(value).strip().strip('"').strip("'")
+        placeholders = {
+            "",
+            "your-gemini-api-key-here",
+            "changeme",
+            "none",
+            "null",
+            "api_key",
+        }
+        if text.lower() in placeholders:
+            return ""
+        return text
+
     embedding_model: str = "all-MiniLM-L6-v2"
     chunk_size: int = 800
     chunk_overlap: int = 150

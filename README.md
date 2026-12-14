@@ -1,33 +1,33 @@
-# Support Ticket Resolution Agent
+# Resolva — Campus IT Helpdesk Agent
 
-AI-powered customer support platform for technical recruitment demonstrations (Applied AI / AI Foundry engineer roles).
+AI-powered **campus IT helpdesk** for Northbridge Campus (synthetic demo college). Built for Applied AI / AI Foundry recruitment demonstrations.
 
 This is **not** a simple chatbot. It combines Retrieval-Augmented Generation (RAG), Gemini tool-calling orchestration, ticket lifecycle management, human escalation, evaluation metrics, and an admin dashboard.
 
-> All content is **synthetic demonstration data**. No real customer information is used.
+> All content is **synthetic demonstration data** for a fictional campus. No real student information is used.
 
 ---
 
 ## Problem statement
 
-Customer support teams need assistants that can:
+Campus IT helpdesks are overloaded with repetitive student requests:
 
-- Answer grounded questions from internal documentation
-- Look up and create tickets safely
-- Escalate uncertain or sensitive cases
-- Provide measurable quality signals for AI responses
+- SSO password resets and account lockouts
+- Hostel / campus Wi-Fi failures
+- LMS course access and fee-portal confusion
+- Exam hall-ticket and lab-software issues
 
-Generic chat UIs usually invent answers, lack citations, and cannot execute controlled backend actions.
+Students need fast, grounded answers from official IT docs. Staff need safe ticket lookup/creation and clear escalation when the AI is uncertain — without invented campus policy.
 
 ## Proposed solution
 
-A modular FastAPI + React system where:
+A modular FastAPI + React campus helpdesk agent that:
 
-1. Semantic retrieval fetches relevant knowledge chunks
-2. Gemini generates grounded answers with citations
-3. An orchestrator selects validated tools for ticket operations
-4. Escalations enter a human queue
-5. An evaluation harness scores retrieval, tools, faithfulness proxies, and escalation behavior
+1. Retrieves answers from campus IT knowledge documents
+2. Generates grounded responses with citations via Gemini
+3. Uses validated tools for ticket lookup, creation, and escalation
+4. Routes sensitive or low-confidence cases to human IT staff
+5. Measures quality with a campus-specific evaluation suite
 
 ## Key features
 
@@ -59,6 +59,10 @@ A modular FastAPI + React system where:
 | Frontend | React, TypeScript, Vite, Tailwind CSS, Lucide, Recharts |
 | Testing | Pytest, HTTPX |
 | Deploy | Docker, Docker Compose |
+
+## Interview walkthrough
+
+Practice script + flowcharts: [docs/interview-walkthrough.md](docs/interview-walkthrough.md)
 
 ## System architecture
 

@@ -1,29 +1,24 @@
-# Account Security Guidelines
+# Campus Account Security Guidelines
 
-> SYNTHETIC DEMONSTRATION DATA — Not affiliated with any real company.
+> SYNTHETIC DEMONSTRATION DATA — Fictional Northbridge Campus IT guide.
 
 ## Password Hygiene
-- Use unique passwords per service.
-- Prefer a password manager.
-- Never share passwords with support agents in chat.
-
-## MFA
-Enable MFA for all admin and billing roles.
-Backup codes should be stored offline.
+- Use a unique campus password.
+- Never share SSO credentials with classmates or in chat.
+- Prefer the campus password manager where available.
 
 ## Suspicious Activity
-Signs include unexpected password reset emails, unknown device logins, or billing changes.
-Immediate actions:
-1. Reset password.
-2. Revoke active sessions from **Account > Security**.
+Unexpected password reset emails, unknown device logins, or fee changes:
+1. Reset SSO password immediately.
+2. Revoke sessions in **SSO > Security**.
 3. Rotate app passwords.
-4. Contact support for a security review.
+4. Contact IT Helpdesk for a security review.
 
-## Sensitive Requests
-AI assistants must escalate requests involving:
-- Password disclosure
-- Account takeover recovery without verification
-- Permission elevation for another user
-- Deleting an organization or all customer data
+## Sensitive Requests — Escalate
+AI assistants must escalate:
+- Password disclosure requests
+- Unlocking another student's account
+- Changing grades, fees, or exam records
+- Deleting a student account or academic data
 
 Do not perform dangerous account actions automatically.

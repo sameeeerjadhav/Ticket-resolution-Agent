@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import re
 from typing import Any, Optional
 
@@ -175,11 +176,7 @@ class LLMService:
                 "offline": True,
             }
         return {
-            "text": (
-                "I couldn’t find a matching Sanjivani University IT guide for that yet. "
-                "Try asking about SSO password reset, campus Wi-Fi, LMS access, fees, exams, "
-                "or student email — or I can create a ticket / escalate to a human agent."
-            ),
+            "text": self.NOT_FOUND_MESSAGE,
             "tool_calls": [],
             "token_usage": None,
             "offline": True,
@@ -226,91 +223,218 @@ class LLMService:
 
     @classmethod
     def _extractive_answer(cls, user_message: str, context: str) -> str:
-        """Build a polished helpdesk-style answer from retrieved chunks (no LLM)."""
-        cleaned_blocks = [
-            cls._clean_context_block(block)
-            for block in re.split(r"\n\s*\n", context)
-            if block.strip()
+        """Build a polished, question-specific answer from retrieved chunks (no LLM).
+
+        Strategy: split retrieved text into headed sections, pick the section(s)
+        that best match the question, then answer with steps or the key lines.
+        """
+        sections = cls._parse_sections(context)
+        if not sections:
+            return cls.NOT_FOUND_MESSAGE
+
+        query = cls._tokens(user_message)
+        codes = set(re.findall(r"[a-z]-\d+", user_message.lower()))
+
+        fact_style = cls._is_fact_question(user_message)
+
+        # IDF-style weights: words that appear in every section (e.g. "Wi-Fi" inside the
+        # Wi-Fi guide) say little; words found in only a few sections say a lot.
+        section_tokens = [
+            cls._tokens(f"{s['heading']} {' '.join(s['lines'])}") for s in sections
         ]
-        cleaned_blocks = [b for b in cleaned_blocks if b]
-        query_tokens = {
-            t for t in re.findall(r"[a-z0-9]+", user_message.lower()) if len(t) > 2
-        }
+        total = len(sections)
+        weight: dict[str, float] = {}
+        for token in query:
+            df = sum(1 for toks in section_tokens if token in toks)
+            weight[token] = 1.0 + math.log(total / df) if df else 1.0
 
-        ranked: list[tuple[int, str]] = []
-        for block in cleaned_blocks:
-            tokens = set(re.findall(r"[a-z0-9]+", block.lower()))
-            score = len(query_tokens & tokens)
-            # Prefer actionable troubleshooting chunks over titles/overview.
-            if cls._extract_steps(block):
-                score += 3
-            if re.search(r"\b(disconnect|drop|hostel|failed|not received|missing)\b", block, re.I):
-                score += 2
-            ranked.append((score, block))
-        ranked.sort(key=lambda item: item[0], reverse=True)
+        def overlap(tokens: set[str]) -> float:
+            return sum(weight[t] for t in query & tokens)
 
-        selected = [block for score, block in ranked[:2] if score > 0] or cleaned_blocks[:1]
-        if not selected:
-            return (
-                "I don’t have enough Sanjivani University IT documentation for a confident answer. "
-                "I can create a ticket or escalate this to a human agent."
+        scored: list[tuple[float, int, dict[str, Any]]] = []
+        for index, section in enumerate(sections):
+            heading_tokens = cls._tokens(section["heading"])
+            body_text = " ".join(section["lines"])
+            body_tokens = cls._tokens(body_text)
+            # A single line that closely matches the question is the strongest signal.
+            best_line = max(
+                (overlap(cls._tokens(line)) for line in section["lines"]), default=0.0
             )
+            # A short heading fully covered by the question (e.g. "Portal") is a strong hit.
+            coverage = (
+                len(query & heading_tokens) / len(heading_tokens) if heading_tokens else 0.0
+            )
+            score = (
+                2.0 * overlap(heading_tokens)
+                + 1.0 * overlap(body_tokens)
+                + 3.0 * best_line
+                + 3.0 * coverage
+            )
+            haystack = f"{section['heading']} {body_text}".lower()
+            for code in codes:
+                if code in haystack:
+                    score += 8.0
+            if not fact_style and cls._extract_steps("\n".join(section["lines"])):
+                score += 0.5
+            scored.append((score, index, section))
 
-        # Prefer steps from the best-matching chunk so answers stay on-topic.
-        steps = cls._extract_steps(selected[0]) or cls._extract_steps("\n\n".join(selected))
-        tips = cls._extract_tips("\n\n".join(selected), limit=3)
-        # Avoid repeating the same lines as both steps and tips.
-        tip_set = {t.lower() for t in steps}
-        tips = [t for t in tips if t.lower() not in tip_set][:3]
+        scored.sort(key=lambda item: (-item[0], item[1]))
+        best_score, _, best = scored[0]
+        if best_score <= 0:
+            return cls.NOT_FOUND_MESSAGE
+
+        selected = [best]
+        # Multi-part questions ("X and also Y"): add the best section from another guide.
+        if re.search(r"\b(and|also|then)\b", user_message.lower()):
+            for score, _, section in scored[1:]:
+                if section["source"] != best["source"] and score >= 2.0:
+                    selected.append(section)
+                    break
+
         topic = cls._guess_topic(user_message)
+        blocks: list[str] = []
+        used_steps = False
 
-        lines: list[str] = [
-            f"Happy to help with your {topic} at Sanjivani University.",
-            "",
-        ]
+        for section in selected:
+            steps = cls._extract_steps("\n".join(section["lines"]))
+            parts: list[str] = []
+            if len(selected) > 1:
+                parts.append(f"**{section['heading'] or 'Guide'}**")
+            if steps and not fact_style:
+                used_steps = True
+                parts.extend(f"{i}. {step}" for i, step in enumerate(steps[:6], start=1))
+            else:
+                parts.extend(
+                    f"- {line}"
+                    for line in cls._key_lines(section["lines"], query, codes, fact_style)
+                )
+            blocks.append("\n".join(parts))
 
-        if steps:
-            lines.append("Please try these steps:")
-            lines.append("")
-            for idx, step in enumerate(steps[:6], start=1):
-                lines.append(f"{idx}. {step}")
+        if fact_style or not used_steps:
+            lead = "Here’s what the Sanjivani University IT guide says:"
         else:
-            summary = cls._first_sentences(selected[0], max_sentences=3)
-            lines.append(summary)
+            lead = f"Happy to help with your {topic} at Sanjivani University. Here’s what to do:"
 
-        if tips:
-            lines.append("")
-            lines.append("Quick tips:")
-            for tip in tips:
-                lines.append(f"- {tip}")
-
-        lines.append("")
-        lines.append(
+        return (
+            f"{lead}\n\n" + "\n\n".join(blocks) + "\n\n"
             "If this still doesn’t work, tell me what you see on screen and I can create a "
             "ticket or escalate to Sanjivani University IT."
-        )
-        return "\n".join(lines).strip()
+        ).strip()
+
+    NOT_FOUND_MESSAGE = (
+        "I don't have this in the Sanjivani University IT knowledge base, so I can't answer "
+        "it reliably (it's not covered). I can escalate this to a human agent, or you can ask "
+        "about SSO, Wi-Fi, LMS, fees, exams, library access, student email, or lab software."
+    )
+
+    _STOPWORDS = {
+        "the", "and", "for", "are", "was", "with", "that", "this", "have", "has", "from",
+        "what", "how", "why", "when", "where", "which", "who", "does", "did", "can", "should",
+        "would", "could", "will", "you", "your", "our", "its", "not", "but", "any", "get",
+        "got", "use", "using", "need", "needs", "want", "please", "help", "me", "my", "mine",
+        "is", "it", "to", "of", "in", "on", "at", "do", "i", "a", "an", "be", "or", "if",
+        "so", "no", "now", "after", "about", "into", "than", "then", "also", "there",
+        "campus", "sanjivani",
+    }
+
+    # Students say "disconnecting"; the guides say "drops". Map common wording to one token.
+    _SYNONYMS = {
+        "disconnect": "drop",
+        "disconnects": "drop",
+        "disconnected": "drop",
+        "disconnecting": "drop",
+        "dropping": "drop",
+        "dropped": "drop",
+        "drops": "drop",
+        "unstable": "drop",
+        "cutting": "drop",
+        "internet": "network",
+        "wireless": "wifi",
+        "login": "signin",
+        "sign": "signin",
+    }
+
+    @classmethod
+    def _tokens(cls, text: str) -> set[str]:
+        tokens: set[str] = set()
+        for t in re.findall(r"[a-z0-9]+", text.lower()):
+            t = cls._SYNONYMS.get(t, t)
+            if len(t) <= 1 or t in cls._STOPWORDS:
+                continue
+            # Light stemming so "fees"/"fee" and "devices"/"device" match.
+            if len(t) > 3 and t.endswith("s") and not t.endswith("ss"):
+                t = t[:-1]
+            tokens.add(t)
+        return tokens
 
     @staticmethod
-    def _clean_context_block(block: str) -> str:
-        lines: list[str] = []
-        for raw in block.splitlines():
-            line = raw.strip()
-            if not line:
-                continue
-            lower = line.lower()
-            # Retrieval wrappers look like: [1] Source: file.md, page 1
-            if re.match(r"^\[\d+\]\s*source:", lower) or lower.startswith("source:"):
-                continue
-            if "synthetic demonstration" in lower:
-                continue
-            if line.startswith(">"):
-                continue
-            # Drop markdown heading markers but keep the title text when useful.
-            line = re.sub(r"^#{1,6}\s*", "", line)
-            line = re.sub(r"\*\*([^*]+)\*\*", r"\1", line)
-            lines.append(line)
-        return "\n".join(lines).strip()
+    def _is_fact_question(message: str) -> bool:
+        text = message.lower().strip()
+        return bool(
+            re.match(
+                r"^(what is|what's|what are|what does|what file|what license|what imap|"
+                r"what exam|where|which|when|how many|how much|can |do |does |should |is |are )",
+                text,
+            )
+        ) and not re.search(r"\b(what should i (try|do|check)|how do i)\b", text)
+
+    @classmethod
+    def _parse_sections(cls, context: str) -> list[dict[str, Any]]:
+        """Split retrieval context into {source, heading, lines} sections."""
+        sections: list[dict[str, Any]] = []
+        parts = re.split(r"(?m)^\[\d+\]\s*Source:\s*([^\n,]+)[^\n]*\n", context)
+        # parts = [pre, source1, text1, source2, text2, ...]
+        for i in range(1, len(parts) - 1, 2):
+            source = parts[i].strip()
+            heading = ""
+            body: list[str] = []
+            for raw in parts[i + 1].splitlines():
+                line = raw.strip()
+                if not line:
+                    continue
+                low = line.lower()
+                if "synthetic demonstration" in low or line.startswith(">"):
+                    continue
+                match = re.match(r"^#{1,6}\s*(.+)$", line)
+                if match:
+                    if body:
+                        sections.append({"source": source, "heading": heading, "lines": body})
+                    heading = re.sub(r"\*\*([^*]+)\*\*", r"\1", match.group(1)).strip()
+                    body = []
+                    continue
+                body.append(re.sub(r"\*\*([^*]+)\*\*", r"\1", line))
+            if body:
+                sections.append({"source": source, "heading": heading, "lines": body})
+        return sections
+
+    @classmethod
+    def _key_lines(
+        cls, lines: list[str], query: set[str], codes: set[str], fact_style: bool = True
+    ) -> list[str]:
+        """Pick the lines of a section that best answer the question."""
+        cleaned: list[str] = []
+        for line in lines:
+            text = re.sub(r"^(?:[-*]\s+|\d+[\).\]]\s+)", "", line).strip().rstrip(".")
+            if text:
+                cleaned.append(text)
+
+        # Explanatory questions ("why is X not working?") need the whole checklist.
+        if not fact_style:
+            return cleaned[:5]
+
+        scored: list[tuple[float, int, str]] = []
+        for index, text in enumerate(cleaned):
+            score = float(len(query & cls._tokens(text)))
+            for code in codes:
+                if code in text.lower():
+                    score += 8.0
+            scored.append((score, index, text))
+
+        chosen = [item for item in sorted(scored, key=lambda s: (-s[0], s[1])) if item[0] > 0][:3]
+        if not chosen:
+            chosen = scored[:3]
+        chosen.sort(key=lambda item: item[1])
+        return [text for _, _, text in chosen]
 
     @staticmethod
     def _extract_steps(text: str) -> list[str]:
@@ -322,30 +446,6 @@ class LLMService:
                 if step and step not in steps:
                     steps.append(step)
         return steps
-
-    @staticmethod
-    def _extract_tips(text: str, limit: int = 3) -> list[str]:
-        tips: list[str] = []
-        for line in text.splitlines():
-            stripped = line.strip()
-            if not stripped.startswith("-"):
-                continue
-            tip = stripped.lstrip("- ").strip().rstrip(".")
-            if len(tip) < 12:
-                continue
-            # Prefer troubleshooting-style tips over generic overview bullets.
-            if tip not in tips:
-                tips.append(tip)
-            if len(tips) >= limit:
-                break
-        return tips
-
-    @staticmethod
-    def _first_sentences(text: str, max_sentences: int = 3) -> str:
-        compact = re.sub(r"\s+", " ", text).strip()
-        parts = re.split(r"(?<=[.!?])\s+", compact)
-        chosen = [p for p in parts if p][:max_sentences]
-        return " ".join(chosen) if chosen else compact[:400]
 
     @staticmethod
     def _guess_topic(user_message: str) -> str:

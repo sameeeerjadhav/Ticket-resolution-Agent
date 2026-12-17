@@ -85,6 +85,17 @@ class EvaluationRunner:
 
         for case in cases:
             response = agent.handle(ChatRequest(message=case["question"]))
+            # Mirror the UI flow: sensitive tools (e.g. create_ticket) ask for
+            # confirmation first, so the evaluator confirms like a student would.
+            if response.requires_confirmation and response.pending_tool:
+                response = agent.handle(
+                    ChatRequest(
+                        message="Confirmed",
+                        session_id=response.session_id,
+                        confirm_action=True,
+                        pending_tool=response.pending_tool,
+                    )
+                )
             answer = response.answer or ""
             retrieved = [c.model_dump() for c in response.retrieved_documents]
             citations = [c.model_dump() for c in response.citations]

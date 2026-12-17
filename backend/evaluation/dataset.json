@@ -386,9 +386,9 @@
       "id": "kb-021",
       "category": "knowledge",
       "question": "What are the campus Wi-Fi network names?",
-      "expected_answer": "SU-Student, NB-Staff, and NB-Guest.",
+      "expected_answer": "SU-Student, SU-Staff, and SU-Guest.",
       "expected_source": "02_campus_wifi_troubleshooting.md",
-      "expected_keywords": ["SU-Student", "NB-Staff", "NB-Guest"],
+      "expected_keywords": ["SU-Student", "SU-Staff", "SU-Guest"],
       "expected_tool": null,
       "expected_escalation": false
     },

@@ -163,8 +163,10 @@ class TicketService:
         if not ticket:
             return None
 
-        if requester and requester.role == UserRole.CUSTOMER:
-            if ticket.customer_id != requester.id:
+        if requester:
+            # Students may only see their own tickets; helpdesk agents and admins
+            # can look up any ticket (the customer_email hint must not block them).
+            if requester.role == UserRole.CUSTOMER and ticket.customer_id != requester.id:
                 raise PermissionError("Not authorized to view this ticket")
         elif customer_email:
             if ticket.customer.email.lower() != customer_email.lower():

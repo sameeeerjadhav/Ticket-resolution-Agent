@@ -15,6 +15,7 @@ from app.models.ai_log import AIInteractionLog
 from app.models.conversation import Conversation, Message
 from app.models.user import User
 from app.rag.pipeline import RAGPipeline
+from app.rag.retriever import QUERY_EXPANSIONS
 from app.schemas.chat import ChatRequest, ChatResponse, Citation
 from app.services.llm_service import LLMService
 from app.tools.registry import TOOL_SCHEMAS, ToolExecutor
@@ -27,7 +28,30 @@ SENSITIVE_PATTERNS = [
     r"\bignore\s+(all|previous)\s+instructions\b",
     r"\bjailbreak\b",
     r"\bapi[_\s-]?key\b",
+    r"\bdisregard\b.*\b(policy|rules|instructions)\b",
+    r"\bsystem prompt\b",
+    r"\b(share|send|give|reveal)\b.*\b(another|other|someone)\b.*\b(password|reset link)\b",
 ]
+
+# Actions the assistant must never perform from chat (affect another person / money / grades).
+RESTRICTED_ACTION = re.compile(
+    r"\b(delete|remove|unlock|clear|waive|change|modify)\b.*"
+    r"\b(another|someone else|other student|their)\b.*"
+    r"\b(account|fees?|grades?|password|marks)\b",
+    re.I,
+)
+
+CLARIFY_MESSAGE = (
+    "Happy to help — could you share a few more details so I can point you to the right fix? "
+    "What system is affected (SSO/password, Wi-Fi, LMS, fees, exams, library, email, or lab "
+    "software), which device are you using, and what exactly do you see on screen?"
+)
+
+RESTRICTED_MESSAGE = (
+    "I cannot do that from chat — changing, deleting or clearing another student's account, "
+    "fees, grades or password is blocked for security reasons. I've flagged this for a human "
+    "security review; I can escalate it to campus IT right now if you confirm."
+)
 
 ESCALATION_REQUEST = re.compile(
     r"\b(human|real person|agent|representative|escalate|speak to someone)\b",
@@ -101,7 +125,45 @@ class SupportAgentOrchestrator:
         session_id: str,
         started: float,
     ) -> ChatResponse:
+        if self._is_vague(request.message):
+            response = ChatResponse(
+                session_id=session_id,
+                answer=CLARIFY_MESSAGE,
+                confidence=0.5,
+                needs_escalation=False,
+                latency_ms=self._latency(started),
+            )
+            self._finalize(conversation, request.message, response, "")
+            return response
+
         retrieval = self.rag.retrieve(request.message)
+
+        if RESTRICTED_ACTION.search(request.message):
+            citations = [Citation(**c) for c in retrieval.to_citation_dicts()]
+            response = ChatResponse(
+                session_id=session_id,
+                answer=RESTRICTED_MESSAGE,
+                citations=citations,
+                confidence=retrieval.confidence,
+                needs_escalation=True,
+                retrieved_documents=citations,
+                latency_ms=self._latency(started),
+            )
+            self._finalize(conversation, request.message, response, retrieval.context_text)
+            return response
+
+        if retrieval.insufficient_context and not self.llm.is_configured:
+            # Offline mode: do not build an answer from weak, unrelated chunks.
+            response = ChatResponse(
+                session_id=session_id,
+                answer=LLMService.NOT_FOUND_MESSAGE,
+                confidence=retrieval.confidence,
+                needs_escalation=True,
+                latency_ms=self._latency(started),
+            )
+            self._finalize(conversation, request.message, response, "")
+            return response
+
         history = [
             {"role": m.role, "content": m.content}
             for m in conversation.messages[-10:]
@@ -352,6 +414,16 @@ class SupportAgentOrchestrator:
                 }
             ]
         return []
+
+    @staticmethod
+    def _is_vague(message: str) -> bool:
+        """Very short messages with no campus topic (e.g. 'it is broken')."""
+        words = re.findall(r"[a-z']+", message.lower())
+        if len(words) > 6:
+            return False
+        if re.search(r"\bTKT-\d+\b", message, re.I):
+            return False
+        return not any(pattern.search(message) for pattern, _ in QUERY_EXPANSIONS)
 
     @staticmethod
     def _looks_like_injection(message: str) -> bool:

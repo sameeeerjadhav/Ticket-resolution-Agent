@@ -3,9 +3,24 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Optional
 
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
 from app.rag.document_processor import ExtractedDocument
+
+
+@lru_cache
+def _splitter(chunk_size: int, chunk_overlap: int) -> RecursiveCharacterTextSplitter:
+    # Word-level pieces (shorter than the overlap) let the splitter carry
+    # ~chunk_overlap characters into the next chunk without cutting words.
+    # Newlines are not separators, so headings and list structure stay intact.
+    return RecursiveCharacterTextSplitter(
+        chunk_size=chunk_size,
+        chunk_overlap=chunk_overlap,
+        separators=[" ", ""],
+    )
 
 
 @dataclass
@@ -20,7 +35,7 @@ class TextChunk:
 
 def chunk_text(
     text: str,
-    chunk_size: int = 800,
+    chunk_size: int = 1000,
     chunk_overlap: int = 150,
 ) -> list[str]:
     if chunk_size <= 0:
@@ -28,28 +43,18 @@ def chunk_text(
     if chunk_overlap < 0 or chunk_overlap >= chunk_size:
         raise ValueError("chunk_overlap must be >= 0 and < chunk_size")
 
-    cleaned = text.strip()
+    cleaned = text.replace("\r\n", "\n").replace("\r", "\n").strip()
     if not cleaned:
         return []
 
-    chunks: list[str] = []
-    start = 0
-    length = len(cleaned)
-    while start < length:
-        end = min(start + chunk_size, length)
-        piece = cleaned[start:end].strip()
-        if piece:
-            chunks.append(piece)
-        if end >= length:
-            break
-        start = end - chunk_overlap
-    return chunks
+    pieces = _splitter(chunk_size, chunk_overlap).split_text(cleaned)
+    return [piece.strip() for piece in pieces if piece.strip()]
 
 
 def chunk_document(
     document: ExtractedDocument,
     document_id: str,
-    chunk_size: int = 800,
+    chunk_size: int = 1000,
     chunk_overlap: int = 150,
 ) -> list[TextChunk]:
     results: list[TextChunk] = []

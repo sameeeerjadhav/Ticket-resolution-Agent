@@ -55,7 +55,7 @@ A modular FastAPI + React campus helpdesk agent that:
 | Layer | Tech |
 |-------|------|
 | Backend | Python 3.11+, FastAPI, Pydantic, SQLAlchemy, SQLite |
-| AI | Google Gemini (`google-genai`), Sentence Transformers, ChromaDB |
+| AI | Gemini `gemini-3.8-flash` (answers) + `gemini-embedding-001` (embeddings) via `google-genai`, ChromaDB (cosine), LangChain text splitter; local `all-MiniLM-L6-v2` as offline fallback |
 | Frontend | React, TypeScript, Vite, Tailwind CSS, Lucide, Recharts |
 | Testing | Pytest, HTTPX |
 | Deploy | Docker, Docker Compose |
@@ -75,7 +75,7 @@ flowchart TD
   Orch --> Intent[Intent Classification]
   Orch --> RAG[RAG Retrieval]
   RAG --> Docs[Document Processing]
-  RAG --> Emb[Sentence Transformers]
+  RAG --> Emb[Gemini Embeddings / MiniLM fallback]
   RAG --> Vec[ChromaDB / NumPy Store]
   Orch --> LLM[Gemini LLM Service]
   Orch --> Tools[Tool Execution]
@@ -91,9 +91,9 @@ flowchart TD
 ## RAG workflow
 
 1. Upload or seed documents
-2. Extract text, clean whitespace, chunk (default 800 / overlap 150)
-3. Embed with `all-MiniLM-L6-v2`
-4. Store chunks + metadata in vector DB
+2. Extract text, clean whitespace, chunk with LangChain `RecursiveCharacterTextSplitter` (1000 chars / overlap 150, word boundaries)
+3. Embed with `gemini-embedding-001` (3072-dim, `RETRIEVAL_DOCUMENT` / `RETRIEVAL_QUERY` task types); without a working key, local `all-MiniLM-L6-v2` (384-dim)
+4. Store chunks + metadata in vector DB (one collection per embedding model, so vectors never mix)
 5. On query: embed → top-K cosine search → threshold filter
 6. Build context for Gemini → answer + citations + retrieval confidence
 

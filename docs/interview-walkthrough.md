@@ -63,7 +63,7 @@ flowchart TD
 ```mermaid
 flowchart TD
   D1[Campus markdown docs] --> C1[Chunk 800 / overlap 150]
-  C1 --> E1[Embed with MiniLM]
+  C1 --> E1[Embed with gemini-embedding-001]
   E1 --> V1[(Chroma / NumPy)]
   Q[Student question] --> E2[Embed question]
   E2 --> S1[Top-K similarity search]

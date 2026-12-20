@@ -29,7 +29,7 @@ class Settings(BaseSettings):
     database_url: str = f"sqlite:///{BASE_DIR / 'data' / 'support_agent.db'}"
 
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.0-flash"
+    gemini_model: str = "gemini-3.8-flash"
 
     @field_validator("gemini_api_key", mode="before")
     @classmethod
@@ -49,11 +49,16 @@ class Settings(BaseSettings):
             return ""
         return text
 
+    # auto: Gemini embeddings when GEMINI_API_KEY works, else local MiniLM.
+    embedding_provider: str = "auto"
+    gemini_embedding_model: str = "gemini-embedding-001"
     embedding_model: str = "all-MiniLM-L6-v2"
-    chunk_size: int = 800
+    chunk_size: int = 1000
     chunk_overlap: int = 150
     retrieval_top_k: int = 5
+    # Cosine floors differ per model: Gemini scores sit higher than MiniLM's.
     similarity_threshold: float = 0.35
+    gemini_similarity_threshold: float = 0.6
     chroma_persist_dir: str = str(BASE_DIR / "data" / "chroma")
 
     max_tool_calls: int = 5
@@ -70,7 +75,7 @@ class Settings(BaseSettings):
     @field_validator("chunk_overlap")
     @classmethod
     def validate_overlap(cls, value: int, info) -> int:
-        chunk_size = info.data.get("chunk_size", 800)
+        chunk_size = info.data.get("chunk_size", 1000)
         if value >= chunk_size:
             raise ValueError("CHUNK_OVERLAP must be smaller than CHUNK_SIZE")
         return value

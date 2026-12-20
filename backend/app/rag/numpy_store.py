@@ -11,7 +11,7 @@ import numpy as np
 
 from app.core.config import settings
 from app.rag.chunker import TextChunk
-from app.rag.embeddings import EmbeddingService, get_embedding_service
+from app.rag.embeddings import EmbeddingProvider, collection_slug, get_embedding_service
 
 logger = logging.getLogger(__name__)
 
@@ -22,18 +22,23 @@ class NumpyVectorStore:
     def __init__(
         self,
         persist_directory: str | None = None,
-        embedding_service: EmbeddingService | None = None,
+        embedding_service: EmbeddingProvider | None = None,
     ):
         self.persist_directory = Path(persist_directory or settings.chroma_persist_dir)
         self.persist_directory.mkdir(parents=True, exist_ok=True)
         self.embedding_service = embedding_service or get_embedding_service()
-        self.meta_path = self.persist_directory / "numpy_store_meta.json"
-        self.emb_path = self.persist_directory / "numpy_store_embeddings.npy"
+        slug = collection_slug(self.embedding_service.model_name)
+        self.meta_path = self.persist_directory / f"numpy_store_{slug}_meta.json"
+        self.emb_path = self.persist_directory / f"numpy_store_{slug}_embeddings.npy"
         self._ids: list[str] = []
         self._documents: list[str] = []
         self._metadatas: list[dict[str, Any]] = []
         self._embeddings: Optional[np.ndarray] = None
         self._load()
+
+    @property
+    def similarity_threshold(self) -> float:
+        return self.embedding_service.similarity_threshold
 
     def _load(self) -> None:
         if not self.meta_path.exists() or not self.emb_path.exists():
@@ -104,7 +109,7 @@ class NumpyVectorStore:
     ) -> list[dict[str, Any]]:
         top_k = top_k or settings.retrieval_top_k
         threshold = (
-            settings.similarity_threshold
+            self.embedding_service.similarity_threshold
             if similarity_threshold is None
             else similarity_threshold
         )

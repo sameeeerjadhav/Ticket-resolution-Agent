@@ -7,11 +7,11 @@ from typing import Any, Optional, Protocol
 
 from app.core.config import settings
 from app.rag.chunker import TextChunk
-from app.rag.embeddings import EmbeddingService, get_embedding_service
+from app.rag.embeddings import EmbeddingProvider, collection_slug, get_embedding_service
 
 logger = logging.getLogger(__name__)
 
-COLLECTION_NAME = "support_knowledge"
+COLLECTION_PREFIX = "support_knowledge"
 
 
 class VectorStoreProtocol(Protocol):
@@ -36,19 +36,22 @@ class ChromaVectorStore:
     def __init__(
         self,
         persist_directory: str | None = None,
-        embedding_service: EmbeddingService | None = None,
+        embedding_service: EmbeddingProvider | None = None,
     ):
         import chromadb
         from chromadb.config import Settings as ChromaSettings
 
         self.persist_directory = persist_directory or settings.chroma_persist_dir
         self.embedding_service = embedding_service or get_embedding_service()
+        self.collection_name = (
+            f"{COLLECTION_PREFIX}_{collection_slug(self.embedding_service.model_name)}"
+        )
         self._client = chromadb.PersistentClient(
             path=self.persist_directory,
             settings=ChromaSettings(anonymized_telemetry=False),
         )
         self._collection = self._client.get_or_create_collection(
-            name=COLLECTION_NAME,
+            name=self.collection_name,
             metadata={"hnsw:space": "cosine"},
         )
 
@@ -87,7 +90,7 @@ class ChromaVectorStore:
     ) -> list[dict[str, Any]]:
         top_k = top_k or settings.retrieval_top_k
         threshold = (
-            settings.similarity_threshold
+            self.embedding_service.similarity_threshold
             if similarity_threshold is None
             else similarity_threshold
         )
@@ -133,18 +136,18 @@ class ChromaVectorStore:
 
     def reset(self) -> None:
         try:
-            self._client.delete_collection(COLLECTION_NAME)
+            self._client.delete_collection(self.collection_name)
         except Exception:  # noqa: BLE001
             logger.warning("Could not delete Chroma collection; recreating")
         self._collection = self._client.get_or_create_collection(
-            name=COLLECTION_NAME,
+            name=self.collection_name,
             metadata={"hnsw:space": "cosine"},
         )
 
 
 def create_vector_store(
     persist_directory: str | None = None,
-    embedding_service: EmbeddingService | None = None,
+    embedding_service: EmbeddingProvider | None = None,
 ) -> VectorStoreProtocol:
     try:
         store = ChromaVectorStore(
@@ -171,9 +174,13 @@ class VectorStoreService:
     def __init__(
         self,
         persist_directory: str | None = None,
-        embedding_service: EmbeddingService | None = None,
+        embedding_service: EmbeddingProvider | None = None,
     ):
         self._store = create_vector_store(persist_directory, embedding_service)
+
+    @property
+    def similarity_threshold(self) -> float:
+        return self._store.embedding_service.similarity_threshold
 
     def add_chunks(self, chunks: list[TextChunk]) -> int:
         return self._store.add_chunks(chunks)

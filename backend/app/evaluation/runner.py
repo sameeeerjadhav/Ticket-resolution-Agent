@@ -53,13 +53,19 @@ class EvaluationRunner:
         config: dict[str, Any] | None = None,
         limit: int | None = None,
     ) -> EvaluationRun:
-        config = config or {
-            "chunk_size": settings.chunk_size,
-            "chunk_overlap": settings.chunk_overlap,
-            "top_k": settings.retrieval_top_k,
-            "similarity_threshold": settings.similarity_threshold,
-            "prompt_version": "v1",
-        }
+        if config is None:
+            from app.rag.embeddings import get_embedding_service
+
+            embedder = get_embedding_service()
+            config = {
+                "chunk_size": settings.chunk_size,
+                "chunk_overlap": settings.chunk_overlap,
+                "top_k": settings.retrieval_top_k,
+                "similarity_threshold": embedder.similarity_threshold,
+                "embedding_model": embedder.model_name,
+                "llm_model": settings.gemini_model,
+                "prompt_version": "v1",
+            }
         cases = self.load_cases(limit=limit)
         run = EvaluationRun(
             run_name=run_name,

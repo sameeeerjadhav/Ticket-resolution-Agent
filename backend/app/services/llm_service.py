@@ -117,12 +117,13 @@ class LLMService:
         )
 
         prompt = "\n\n".join(parts)
+        # Temperature 0 keeps answers tied to the retrieved excerpts; the
+        # friendly helpdesk tone comes from the prompt, not from sampling.
         config_kwargs: dict[str, Any] = {
-            "temperature": 0.35,
+            "temperature": 0,
             "max_output_tokens": 1024,
         }
         if tool_schemas:
-            config_kwargs["temperature"] = 0.15
             prompt += "\n\nAvailable tools:\n" + json.dumps(tool_schemas, indent=2)
 
         try:
@@ -357,7 +358,8 @@ class LLMService:
     @classmethod
     def _tokens(cls, text: str) -> set[str]:
         tokens: set[str] = set()
-        for t in re.findall(r"[a-z0-9]+", text.lower()):
+        text = re.sub(r"\bwi[\s-]?fi\b", "wifi", text.lower())
+        for t in re.findall(r"[a-z0-9]+", text):
             t = cls._SYNONYMS.get(t, t)
             if len(t) <= 1 or t in cls._STOPWORDS:
                 continue
@@ -405,7 +407,37 @@ class LLMService:
                 body.append(re.sub(r"\*\*([^*]+)\*\*", r"\1", line))
             if body:
                 sections.append({"source": source, "heading": heading, "lines": body})
-        return sections
+        return cls._merge_overlap(sections)
+
+    @staticmethod
+    def _merge_overlap(sections: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Collapse text repeated by chunk overlap into one section per heading.
+
+        Overlapping chunks repeat the tail of the previous chunk, so the same
+        section (or a truncated piece of it) can appear more than once.
+        """
+        merged: list[dict[str, Any]] = []
+        by_key: dict[tuple[str, str], dict[str, Any]] = {}
+        for section in sections:
+            source, heading = section["source"], section["heading"]
+            seen = [line for s in merged if s["source"] == source for line in s["lines"]]
+            target = by_key.get((source, heading))
+            for line in section["lines"]:
+                if any(line in existing for existing in seen):
+                    continue
+                if target is not None:
+                    partial = next((i for i, e in enumerate(target["lines"]) if e in line), None)
+                    if partial is not None:
+                        target["lines"][partial] = line
+                    else:
+                        target["lines"].append(line)
+                    continue
+                if not heading and any(s["source"] == source for s in merged):
+                    continue
+                target = {"source": source, "heading": heading, "lines": [line]}
+                by_key[(source, heading)] = target
+                merged.append(target)
+        return merged
 
     @classmethod
     def _key_lines(

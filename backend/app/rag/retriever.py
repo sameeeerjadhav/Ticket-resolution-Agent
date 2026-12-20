@@ -9,7 +9,7 @@ from typing import Any
 from app.core.config import settings
 from app.rag.vector_store import VectorStoreService
 
-# Expand short/casual student phrasing so MiniLM matches campus KB wording.
+# Expand short/casual student phrasing so it matches campus KB wording.
 QUERY_EXPANSIONS: list[tuple[re.Pattern[str], str]] = [
     (
         re.compile(r"\b(wi[\s-]?fi|wifi|wireless)\b", re.I),
@@ -36,8 +36,8 @@ QUERY_EXPANSIONS: list[tuple[re.Pattern[str], str]] = [
         "student email outlook IMAP SMTP sanjivani.edu",
     ),
     (
-        re.compile(r"\b(library|opac)\b", re.I),
-        "library catalog systems access",
+        re.compile(r"\b(library|opac|fines?)\b", re.I),
+        "library catalog systems access fines circulation desk",
     ),
     (
         re.compile(r"\b(lab|software|install|license|cad)\b", re.I),
@@ -83,7 +83,7 @@ class Retriever:
     ) -> RetrievalResult:
         top_k = top_k or settings.retrieval_top_k
         threshold = (
-            settings.similarity_threshold
+            getattr(self.vector_store, "similarity_threshold", settings.similarity_threshold)
             if similarity_threshold is None
             else similarity_threshold
         )
@@ -120,9 +120,7 @@ class Retriever:
             )
         context_text = "\n\n".join(context_parts)
 
-        # Prefer retrieval quality over a hard floor of 0.45 when threshold is lower.
-        min_ok = min(max(threshold, 0.28), 0.42)
-        insufficient = len(hits) == 0 or confidence < min_ok
+        insufficient = len(hits) == 0 or confidence < threshold
 
         return RetrievalResult(
             query=query,

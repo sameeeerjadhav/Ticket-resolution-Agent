@@ -211,16 +211,16 @@ def build() -> None:
     pdf.add_page()
     pdf.h2("3. RAG path (knowledge questions)")
     pdf.bold_body("Say slowly in 4 beats:")
-    pdf.bullet("Campus docs are chunked (800 chars) with overlap (150) and embedded.")
-    pdf.bullet("Question is embedded with Sentence Transformers (all-MiniLM-L6-v2).")
+    pdf.bullet("Campus docs are chunked (1000 chars) with overlap (150) and embedded.")
+    pdf.bullet("Question is embedded with Gemini gemini-embedding-001 (MiniLM offline fallback).")
     pdf.bullet("Top-K similar chunks are retrieved; weak matches drop below threshold.")
     pdf.bullet("Gemini answers only from that context and returns citations.")
     pdf.body("If Gemini API key is missing/invalid, an offline extractive answer is used.")
     pdf.mono_block(
         "Campus IT docs (markdown)\n"
-        "    |  chunk 800 / overlap 150\n"
+        "    |  chunk 1000 / overlap 150\n"
         "    v\n"
-        "Embeddings (all-MiniLM-L6-v2)\n"
+        "Embeddings (gemini-embedding-001)\n"
         "    |\n"
         "    v\n"
         "Vector store (Chroma / NumPy fallback)\n"
@@ -330,7 +330,7 @@ def build() -> None:
             ["React UI", "Chat + admin screens", "Students talk; staff monitor"],
             ["FastAPI", "REST API + JWT auth", "Roles: student / agent / admin"],
             ["Orchestrator", "Brain / router", "RAG vs tool vs escalate vs block"],
-            ["Embeddings", "Text to vectors", "Local MiniLM semantic search"],
+            ["Embeddings", "Text to vectors", "Gemini embeddings, MiniLM offline"],
             ["Vector store", "Find similar chunks", "Chroma (NumPy fallback)"],
             ["Gemini LLM", "Write the answer", "Grounded; offline fallback OK"],
             ["Tools", "Safe ticket actions", "Backend writes DB, not LLM"],

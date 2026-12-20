@@ -8,8 +8,8 @@ The Support Ticket Resolution Agent is a modular AI customer-support platform:
 2. FastAPI backend for auth, RAG, agent orchestration, and evaluation
 3. SQLite for relational data
 4. ChromaDB (with NumPy fallback) for vector retrieval
-5. Google Gemini for grounded generation via `google-genai`
-6. Sentence Transformers (`all-MiniLM-L6-v2`) for local embeddings
+5. Google Gemini (`gemini-3.8-flash`, temperature 0) for grounded generation via `google-genai`
+6. Gemini `gemini-embedding-001` embeddings, with Sentence Transformers (`all-MiniLM-L6-v2`) as the offline fallback
 
 ## Request flow
 

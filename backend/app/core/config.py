@@ -30,6 +30,7 @@ class Settings(BaseSettings):
 
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.8-flash"
+    gemini_timeout_seconds: int = 20
 
     @field_validator("gemini_api_key", mode="before")
     @classmethod
@@ -58,7 +59,7 @@ class Settings(BaseSettings):
     retrieval_top_k: int = 5
     # Cosine floors differ per model: Gemini scores sit higher than MiniLM's.
     similarity_threshold: float = 0.35
-    gemini_similarity_threshold: float = 0.6
+    gemini_similarity_threshold: float = 0.69
     chroma_persist_dir: str = str(BASE_DIR / "data" / "chroma")
 
     max_tool_calls: int = 5

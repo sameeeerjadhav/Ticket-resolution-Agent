@@ -179,6 +179,8 @@ class SupportAgentOrchestrator:
         tool_used = None
         tool_result = None
         answer = llm_result.get("text") or ""
+        if llm_result.get("offline") and retrieval.insufficient_context:
+            answer = LLMService.NOT_FOUND_MESSAGE
         tool_calls = llm_result.get("tool_calls") or []
         calls = 0
         while tool_calls and calls < settings.max_tool_calls:

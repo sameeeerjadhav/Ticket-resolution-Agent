@@ -74,8 +74,13 @@ class LLMService:
                     "GEMINI_API_KEY is not configured. Set it in the environment to enable LLM answers."
                 )
             from google import genai
+            from google.genai import types
 
-            self._client = genai.Client(api_key=self.api_key)
+            # A bounded wait lets an overloaded model fall back to offline answers.
+            self._client = genai.Client(
+                api_key=self.api_key,
+                http_options=types.HttpOptions(timeout=settings.gemini_timeout_seconds * 1000),
+            )
         return self._client
 
     def generate(

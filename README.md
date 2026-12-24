@@ -1,3 +1,5 @@
+[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/sameeeerjadhav/ticket-resolution-agent?utm_source=readme&utm_medium=badge)
+
 # Resolva — Campus IT Helpdesk Agent
 
 AI-powered **campus IT helpdesk** for Sanjivani University (synthetic demo college). Built for Applied AI / AI Foundry recruitment demonstrations.
